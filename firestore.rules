@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'monirking016000@gmail.com';
+    }
+
+    match /registrations/{registrationId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'squad', 'p1', 'p1Uid', 'p1Department', 'p1Roll', 'p1Session',
+          'p1Phone', 'p2', 'p2Uid', 'p2Department', 'p2Roll', 'p2Session',
+          'method', 'sender4', 'trx', 'status', 'round', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'squad', 'p1', 'p1Uid', 'p1Department', 'p1Roll', 'p1Session',
+          'p1Phone', 'p2', 'p2Uid', 'p2Department', 'p2Roll', 'p2Session',
+          'method', 'sender4', 'trx', 'status', 'round', 'createdAt'
+        ])
+        && request.resource.data.squad is string
+        && request.resource.data.p1 is string
+        && request.resource.data.p1Uid is string
+        && request.resource.data.p1Department is string
+        && request.resource.data.p1Roll is string
+        && request.resource.data.p1Session is string
+        && request.resource.data.p1Phone is string
+        && request.resource.data.p2 is string
+        && request.resource.data.p2Uid is string
+        && request.resource.data.p2Department is string
+        && request.resource.data.p2Roll is string
+        && request.resource.data.p2Session is string
+        && request.resource.data.method in ['bKash', 'Nagad']
+        && request.resource.data.sender4 is string
+        && request.resource.data.trx is string
+        && request.resource.data.status == 'pending'
+        && request.resource.data.round == 'ROUND 1 QUALIFIED'
+        && request.resource.data.createdAt is int;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /publicTeams/{teamId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

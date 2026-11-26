@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSTian Society Duo Tournament Registration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              DEFAULT: '#0d1320',
+              dim: '#0d1320',
+              bright: '#333948',
+              container: '#111827',
+              low: '#161b29',
+              lowest: '#080e1b',
+            },
+            cyan: {
+              custom: '#00f0ff',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      background-color: #080e1b;
+      color: #f1f5f9;
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.admin-page {
+      padding-bottom: 0;
+      overflow: hidden;
+    }
+    body.admin-page > *:not(#adminModal):not(script) {
+      display: none !important;
+    }
+    body.admin-page #adminModal {
+      display: flex;
+    }
+    .admin-page-shell {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    button, a, input {
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-10 sm:pb-12">
+
+  <!-- TOP APP BAR -->
+  <header class="sticky top-0 z-40 bg-[#0d1320]/90 backdrop-blur border-b border-gray-800 px-3 sm:px-4 py-2.5 sm:py-3">
+    <div class="max-w-md md:max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 shrink-0 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+          <i class="fa-solid fa-gamepad text-sm"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-[10px] text-cyan-400 font-bold uppercase tracking-wider leading-none truncate">PGPI Tactical Protocol</p>
+          <h1 class="text-sm font-bold tracking-wide truncate">REGISTRATION</h1>
+        </div>
+      </div>
+      <a href="index.html?page=admin" class="shrink-0 px-3 py-2 min-h-[44px] rounded-lg border border-cyan-500/30 bg-cyan-950/40 text-cyan-400 hover:bg-cyan-500/20 text-xs font-semibold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-user-shield"></i>
+        <span>ADMIN</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="w-full max-w-md md:max-w-lg mx-auto px-3 sm:px-4 pt-3 space-y-3.5 sm:space-y-4">
+
+    <!-- PENDING BANNER -->
+    <div id="pendingStatusBanner" class="hidden p-3.5 rounded-xl border border-amber-500/40 bg-amber-950/20 text-slate-200">
+      <div class="flex items-start gap-2.5">
+        <i class="fa-solid fa-hourglass-half text-amber-400 mt-1 text-sm shrink-0"></i>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold text-amber-400 uppercase tracking-wide">Registration Received - Verification Pending</p>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            আপনার রেজিস্ট্রেশন সাবমিট হয়েছে। TrxID <strong class="text-amber-300">অ্যাডমিন ভেরিফিকেশনের জন্য অপেক্ষমাণ</strong>। রুম আইডি ও ম্যাচের সময়সূচী পেতে যুক্ত থাকুন:
+          </p>
+          <a href="https://www.facebook.com/cstian.society.pgpi" target="_blank" class="mt-2.5 inline-flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition">
+            <i class="fa-brands fa-facebook"></i> Join CSTian Society Facebook Page
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERO POSTER -->
+    <div class="relative rounded-2xl overflow-hidden border border-cyan-500/30 shadow-lg shadow-cyan-950/50 bg-[#080e1b]">
+      <img src="banner.jpg" alt="CSTian Society PGPI Free Fire Duo Tournament Banner" class="w-full h-auto block">
+    </div>
+
+    <!-- QUICK INFO BADGES -->
+    <div class="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
+      <div class="bg-[#111827] border border-gray-800 rounded-xl p-2 sm:p-2.5">
+        <i class="fa-solid fa-user-group text-cyan-400 text-sm mb-1 block"></i>
+        <span class="text-[9px] sm:text-[10px] text-gray-400 block uppercase">Team Size</span>
+        <span class="text-[11px] sm:text-xs font-bold text-cyan-400 whitespace-nowrap">DUO ONLY</span>
+      </div>
+      <div class="bg-[#111827] border border-gray-800 rounded-xl p-2 sm:p-2.5">
+        <i class="fa-solid fa-id-card-clip text-amber-400 text-sm mb-1 block"></i>
+        <span class="text-[9px] sm:text-[10px] text-gray-400 block uppercase">Eligibility</span>
+        <span class="text-[11px] sm:text-xs font-bold text-slate-200 whitespace-nowrap">All Depts</span>
+      </div>
+      <div class="bg-[#111827] border border-gray-800 rounded-xl p-2 sm:p-2.5">
+        <i class="fa-solid fa-ticket text-emerald-400 text-sm mb-1 block"></i>
+        <span class="text-[9px] sm:text-[10px] text-gray-400 block uppercase">Entry Fee</span>
+        <span class="text-[11px] sm:text-xs font-bold text-emerald-400 whitespace-nowrap">৳99 / Team</span>
+      </div>
+    </div>
+
+    <!-- COUNTDOWN & CTA -->
+    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-3.5 sm:p-4 text-center">
+      <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs text-gray-400 mb-2.5">
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-stopwatch text-cyan-400"></i> REGISTRATION CLOSES IN</span>
+        <span id="countdownStatusBadge" class="text-[10px] sm:text-[11px] font-bold text-amber-400">LOCKED SLOTS</span>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5 sm:gap-2 mb-3">
+        <div class="bg-[#080e1b] border border-gray-800 rounded-lg p-1.5 sm:p-2">
+          <span class="block text-base sm:text-lg font-bold text-cyan-400" id="timerDays">00</span>
+          <span class="text-[9px] text-gray-500 uppercase">Days</span>
+        </div>
+        <div class="bg-[#080e1b] border border-gray-800 rounded-lg p-1.5 sm:p-2">
+          <span class="block text-base sm:text-lg font-bold text-cyan-400" id="timerHours">00</span>
+          <span class="text-[9px] text-gray-500 uppercase">Hours</span>
+        </div>
+        <div class="bg-[#080e1b] border border-gray-800 rounded-lg p-1.5 sm:p-2">
+          <span class="block text-base sm:text-lg font-bold text-cyan-400" id="timerMins">00</span>
+          <span class="text-[9px] text-gray-500 uppercase">Mins</span>
+        </div>
+        <div class="bg-[#080e1b] border border-gray-800 rounded-lg p-1.5 sm:p-2">
+          <span class="block text-base sm:text-lg font-bold text-cyan-400" id="timerSecs">00</span>
+          <span class="text-[9px] text-gray-500 uppercase">Secs</span>
+        </div>
+      </div>
+      <button onclick="scrollToRegistration()" class="w-full py-3 min-h-[46px] bg-cyan-400 hover:bg-cyan-300 text-black font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-cyan-400/20 active:scale-95 transition">
+        <i class="fa-solid fa-bolt"></i> REGISTER DUO (৳99)
+      </button>
+    </div>
+
+    <!-- ROSTER DEPLOYMENT STATUS -->
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-[#111827] border border-gray-800 px-3.5 sm:px-4 py-3 rounded-xl">
+      <div class="flex items-center gap-2 min-w-0">
+        <i class="fa-solid fa-satellite-dish text-cyan-400 animate-pulse shrink-0"></i>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Roster Deployment Status</span>
+      </div>
+      <span class="shrink-0 text-xs px-2.5 py-1 rounded bg-cyan-950/80 border border-cyan-500/30 text-cyan-400 font-bold">
+        Slots Filled: <span id="slotsFilledCount">2</span>
+      </span>
+    </div>
+
+    <!-- PRIZE POOL -->
+    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-3.5 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="text-xs font-bold text-amber-400 flex items-center gap-1.5 uppercase tracking-wider">
+          <i class="fa-solid fa-trophy"></i> Prize Pool & Glory
+        </h3>
+        <span class="text-[10px] bg-amber-500/10 border border-amber-500/30 text-amber-400 px-2 py-0.5 rounded font-bold shrink-0">OFFICIAL</span>
+      </div>
+      <div class="bg-gradient-to-r from-amber-500/10 to-transparent border border-amber-500/30 rounded-xl p-3 flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 shrink-0 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-crown"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="text-[10px] text-amber-400 font-bold block uppercase">1st Place — CHAMPION</span>
+            <span class="text-lg font-extrabold text-white">৳999+</span>
+          </div>
+        </div>
+        <i class="fa-solid fa-medal text-amber-400 text-xl opacity-60 shrink-0"></i>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-center">
+        <div class="bg-[#080e1b] border border-gray-800 rounded-xl p-2.5">
+          <span class="text-[10px] text-gray-400 uppercase block">1st Runners Up</span>
+          <span class="text-sm font-bold text-slate-200">৳799+</span>
+        </div>
+        <div class="bg-[#080e1b] border border-gray-800 rounded-xl p-2.5">
+          <span class="text-[10px] text-gray-400 uppercase block">2nd Runners Up</span>
+          <span class="text-sm font-bold text-slate-200">৳499+</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUALIFIED DUO TEAMS (LIVE ROSTER) -->
+    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-3.5 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="text-xs font-bold text-cyan-400 flex items-center gap-2 uppercase tracking-wider">
+          <i class="fa-solid fa-shield-halved"></i> Qualified Duo Teams
+        </h3>
+        <span class="text-[10px] text-gray-400 tracking-wider shrink-0">LIVE ROSTER</span>
+      </div>
+      <div id="rosterList" class="space-y-2">
+      </div>
+    </div>
+
+    <!-- REGISTRATION FORM -->
+    <div id="registrationSection" class="scroll-mt-16 bg-[#111827] border border-cyan-500/40 rounded-2xl p-3.5 sm:p-4 shadow-xl shadow-cyan-950/40">
+      <div class="flex items-center justify-between gap-2 mb-4 pb-2 border-b border-gray-800">
+        <div class="min-w-0">
+          <span class="text-[10px] text-cyan-400 font-bold uppercase tracking-widest block">Registration Portal</span>
+          <h2 class="text-base font-bold text-white tracking-wide">LOCK IN YOUR DUO</h2>
+        </div>
+        <div class="w-8 h-8 shrink-0 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+          <i class="fa-solid fa-user-plus text-sm"></i>
+        </div>
+      </div>
+
+      <form id="duoForm" onsubmit="handleRegistrationSubmit(event)" class="space-y-4">
+        <!-- SQUAD INFO -->
+        <div class="space-y-2">
+          <label class="text-xs font-bold text-gray-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-shield text-cyan-400"></i> Squad / Duo Name *
+          </label>
+          <input required type="text" id="squadName" placeholder="e.g., Cyber Predators" class="w-full bg-[#080e1b] border border-gray-800 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+        </div>
+
+        <!-- PLAYER 1 (CAPTAIN) -->
+        <div class="p-3 bg-[#080e1b] border border-gray-800 rounded-xl space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-star text-xs"></i> Player 1 (Squad Leader / Captain)
+            </span>
+            <span class="text-[9px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded font-bold uppercase shrink-0">Leader</span>
+          </div>
+          <input required type="text" id="p1Name" placeholder="Player Name *" class="w-full bg-[#111827] border border-gray-800 focus:border-amber-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+          <input required type="text" id="p1Uid" placeholder="IGN & Game UID *" class="w-full bg-[#111827] border border-gray-800 focus:border-amber-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+          <input required type="text" id="p1Department" placeholder="Department (e.g., CST) *" class="w-full bg-[#111827] border border-gray-800 focus:border-amber-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+          <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
+            <input required type="text" inputmode="numeric" id="p1Roll" placeholder="Roll *" class="w-full bg-[#111827] border border-gray-800 focus:border-amber-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+            <input required type="text" id="p1Session" placeholder="Session (e.g., 21-22) *" class="w-full bg-[#111827] border border-gray-800 focus:border-amber-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+          </div>
+          <input required type="tel" inputmode="tel" id="p1Whatsapp" placeholder="WhatsApp Number *" class="w-full bg-[#111827] border border-gray-800 focus:border-amber-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+        </div>
+
+        <!-- PLAYER 2 (WINGMAN) -->
+        <div class="p-3 bg-[#080e1b] border border-gray-800 rounded-xl space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-ninja text-xs"></i> Player 2 (Wingman / Duo Partner)
+            </span>
+            <span class="text-[9px] bg-cyan-500/20 text-cyan-400 px-1.5 py-0.5 rounded font-bold uppercase shrink-0">Wingman</span>
+          </div>
+          <input required type="text" id="p2Name" placeholder="Player Name *" class="w-full bg-[#111827] border border-gray-800 focus:border-cyan-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+          <input required type="text" id="p2Uid" placeholder="IGN & Game UID *" class="w-full bg-[#111827] border border-gray-800 focus:border-cyan-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+          <input required type="text" id="p2Department" placeholder="Department (e.g., CST) *" class="w-full bg-[#111827] border border-gray-800 focus:border-cyan-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+          <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
+            <input required type="text" inputmode="numeric" id="p2Roll" placeholder="Roll *" class="w-full bg-[#111827] border border-gray-800 focus:border-cyan-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+            <input required type="text" id="p2Session" placeholder="Session (e.g., 21-22) *" class="w-full bg-[#111827] border border-gray-800 focus:border-cyan-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+          </div>
+        </div>
+
+        <!-- PAYMENT INFORMATION & INTERACTIVE COPY BUTTON -->
+        <div class="p-3 bg-[#080e1b] border border-gray-800 rounded-xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-money-bill-wave text-xs"></i> Step 3: Registration Fee (৳99)
+            </span>
+            <span class="text-[9px] bg-amber-400 text-black px-2 py-0.5 rounded font-bold shrink-0">৳99 FIXED</span>
+          </div>
+          <p class="text-[11px] text-gray-400 leading-relaxed">
+            নিচের অফিসিয়াল পার্সোনাল নম্বরে bKash অথবা Nagad থেকে Send Money করুন:
+          </p>
+          <div class="bg-[#111827] border border-gray-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <i class="fa-solid fa-mobile-screen-button text-cyan-400 text-sm shrink-0"></i>
+              <div class="min-w-0">
+                <span class="text-[9px] text-gray-500 block uppercase">Treasury Number (Personal)</span>
+                <span id="treasuryNumber" class="text-sm font-bold text-white tracking-wider break-all">01964830107</span>
+              </div>
+            </div>
+            <!-- COPY BUTTON WITH GREEN COPIED FEEDBACK -->
+            <button type="button" id="copyBtn" onclick="copyTreasuryNumber()" class="shrink-0 px-3 py-2 rounded-lg border border-cyan-500/30 bg-cyan-950/60 text-cyan-400 hover:bg-cyan-500/20 text-xs font-bold flex items-center gap-1.5 transition-all duration-200">
+              <i class="fa-regular fa-copy" id="copyIcon"></i>
+              <span id="copyText">COPY</span>
+            </button>
+          </div>
+
+          <!-- PAYMENT METHOD SELECT -->
+          <div class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="setPaymentMethod('bKash')" id="btnBkash" class="py-2.5 px-3 min-h-[42px] rounded-lg border border-cyan-400 bg-cyan-950/30 text-cyan-400 text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-check-circle text-xs"></i> bKash Send Money
+            </button>
+            <button type="button" onclick="setPaymentMethod('Nagad')" id="btnNagad" class="py-2.5 px-3 min-h-[42px] rounded-lg border border-gray-800 bg-[#111827] text-gray-400 text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap">
+              Nagad Send Money
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5 sm:gap-2">
+            <div>
+              <label class="text-[10px] text-gray-400 mb-1 block">Sender Number (Last 4) *</label>
+              <input required type="text" inputmode="numeric" id="senderLast4" maxlength="4" placeholder="e.g., 9821" class="w-full bg-[#111827] border border-gray-800 focus:border-cyan-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white placeholder-gray-600 outline-none transition">
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 mb-1 block">Transaction ID (TrxID) *</label>
+              <input required type="text" id="trxId" placeholder="e.g., BK9X99201" class="w-full bg-[#111827] border border-gray-800 focus:border-cyan-400 rounded-lg px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white uppercase placeholder-gray-600 outline-none transition">
+            </div>
+          </div>
+
+          <label class="flex items-start gap-2.5 pt-1 text-[11px] text-gray-400 cursor-pointer">
+            <input required type="checkbox" class="mt-0.5 w-4 h-4 shrink-0 rounded border-gray-700 text-cyan-400 focus:ring-0">
+            <span class="leading-relaxed">উভয় প্লেয়ার CSTian Society নিয়মাবলী ও ফেয়ার-প্লে পলিসি মানতে সম্মত।</span>
+          </label>
+        </div>
+
+        <button id="registrationSubmitButton" type="submit" class="w-full py-3.5 min-h-[48px] bg-gradient-to-r from-cyan-400 to-cyan-300 hover:from-cyan-300 hover:to-cyan-200 text-black font-extrabold text-sm rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-cyan-400/20 active:scale-95 transition">
+          <i class="fa-solid fa-paper-plane"></i> SUBMIT REGISTRATION
+        </button>
+        <p id="registrationError" class="hidden text-xs text-red-400" role="alert"></p>
+      </form>
+    </div>
+
+    <!-- TOURNAMENT RULES -->
+    <section class="bg-[#111827] border border-cyan-500/30 rounded-2xl p-4 space-y-3">
+      <h3 class="text-xs font-bold text-cyan-400 flex items-center gap-1.5 uppercase">
+        <i class="fa-solid fa-list-check"></i> Tournament Rules
+      </h3>
+      <div id="tournamentRulesList" class="space-y-4 text-[11px] text-gray-300 leading-relaxed"></div>
+    </section>
+
+    <!-- FAQS -->
+    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-4 space-y-2">
+      <h3 class="text-xs font-bold text-amber-400 flex items-center gap-1.5 uppercase mb-3">
+        <i class="fa-solid fa-circle-question"></i> Mission Intel & FAQ
+      </h3>
+      <div class="p-2.5 bg-[#080e1b] rounded-lg border border-gray-800 text-xs">
+        <p class="font-bold text-slate-200">১. অন্য ব্যাচ বা ডিপার্টমেন্টের সাথে কি ডুও করা যাবে?</p>
+        <p class="text-gray-400 text-[11px] mt-1">হ্যাঁ, PGPI-এর যেকোনো ডিপার্টমেন্ট ও শিফটের শিক্ষার্থীরা একসাথে ডুও গঠন করতে পারবে।</p>
+      </div>
+      <div class="p-2.5 bg-[#080e1b] rounded-lg border border-gray-800 text-xs">
+        <p class="font-bold text-slate-200">২. টুর্নামেন্টটি কীভাবে অনুষ্ঠিত হবে?</p>
+        <p class="text-gray-400 text-[11px] mt-1">এটি সম্পূর্ণ অফলাইন টুর্নামেন্ট। Room ID ও Password শুধুমাত্র নির্ধারিত খেলোয়াড়দের দেওয়া হবে।</p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="text-center pt-4 border-t border-gray-800 space-y-2">
+      <p class="text-xs text-gray-400 font-semibold flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-certificate text-cyan-400"></i> Organized by CSTian Society PGPI
+      </p>
+      <p class="text-[11px] text-gray-500">Play Together, Grow Together. CSTian Tactical Esports 2025.</p>
+      <div class="pt-1">
+        <a href="https://www.facebook.com/cstian.society.pgpi" target="_blank" class="text-xs text-cyan-400 hover:underline flex items-center justify-center gap-1.5">
+          <i class="fa-brands fa-facebook"></i> Visit Official Facebook Page
+        </a>
+      </div>
+    </footer>
+  </main>
+
+  <a id="whatsappSupportLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support" title="সমস্যা হলে WhatsApp-এ নক করুন" onclick="return handleWhatsAppSupportClick(event)" class="fixed right-4 bottom-4 z-40 w-12 h-12 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white text-2xl shadow-lg flex items-center justify-center">
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
+  <div id="whatsappSupportNotice" role="status" aria-live="polite" class="hidden fixed right-4 bottom-20 z-40 max-w-[calc(100vw-2rem)] rounded-xl border border-emerald-500/30 bg-[#111827] px-3 py-2 text-xs text-white shadow-xl">
+    WhatsApp support number এখনো সেট করা হয়নি।
+  </div>
+
+  <!-- SUCCESS POPUP (DISMISS REMOVED, DIRECT JOIN BUTTON) -->
+  <div id="successModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#111827] border border-cyan-500/40 rounded-2xl p-4 sm:p-5 max-w-sm w-full text-center space-y-4 shadow-2xl my-auto">
+      <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl border border-emerald-500/40">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-white">রেজিস্ট্রেশন সফলভাবে জমা হয়েছে!</h3>
+        <p class="text-xs text-gray-300 mt-1.5 leading-relaxed">
+          আপনার পেমেন্ট ও তথ্যাদি অ্যাডমিন রিভিউতে আছে। টুর্নামেন্টের নিয়ম ও আপডেট পেতে অফিসিয়াল ফেসবুক পেজে যুক্ত থাকুন।
+        </p>
+      </div>
+      <a href="https://www.facebook.com/cstian.society.pgpi" target="_blank" class="w-full py-3 min-h-[44px] bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-lg transition">
+        <i class="fa-brands fa-facebook text-sm"></i> JOIN CSTIAN SOCIETY FACEBOOK PAGE
+      </a>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN ADMIN PAGE -->
+  <div id="adminModal" class="fixed inset-0 z-50 bg-[#080e1b] hidden flex-col overflow-y-auto overscroll-contain">
+    <div class="admin-page-shell bg-[#111827] border-b border-cyan-500/40 px-3 sm:px-5 w-full md:max-w-3xl md:mx-auto min-h-full flex flex-col space-y-3.5 shadow-2xl">
+      <div class="sticky top-0 z-10 flex items-center justify-between gap-3 py-2 bg-[#111827]/95 backdrop-blur border-b border-gray-800 shrink-0">
+        <h3 class="text-sm font-bold text-cyan-400 flex items-center gap-2">
+          <i class="fa-solid fa-lock"></i> CSTian Society Admin Panel
+        </h3>
+        <a href="index.html" class="shrink-0 min-h-[44px] px-3 rounded-lg border border-gray-700 text-gray-300 hover:text-white text-xs font-semibold flex items-center gap-2" aria-label="Back to tournament website">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </a>
+      </div>
+
+      <!-- Firebase Authentication -->
+      <div id="adminAuthSection" class="space-y-3">
+        <p class="text-xs text-gray-400">Firebase Authentication-এ তৈরি করা অ্যাডমিন অ্যাকাউন্ট দিয়ে প্রবেশ করুন:</p>
+        <p class="text-[11px] text-gray-500">এই ডিভাইসে লগইন সংরক্ষিত থাকবে; Sign out করলে সেশন শেষ হবে।</p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="email" id="adminEmailInput" autocomplete="username" placeholder="Admin email" class="flex-1 bg-[#080e1b] border border-gray-800 focus:border-cyan-400 rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white outline-none">
+          <input type="password" id="adminPasswordInput" autocomplete="current-password" onkeydown="if(event.key==='Enter') verifyAdminPassword()" placeholder="Password" class="flex-1 bg-[#080e1b] border border-gray-800 focus:border-cyan-400 rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-xs text-white outline-none">
+          <button onclick="verifyAdminPassword()" class="px-4 py-2.5 sm:py-2 min-h-[44px] bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold rounded-xl transition shrink-0">
+            Login
+          </button>
+        </div>
+        <p id="adminAuthError" class="text-[11px] text-red-400 hidden" role="alert"></p>
+      </div>
+
+      <!-- Admin dashboard (unlocked) -->
+      <div id="adminDashboard" class="hidden space-y-3 min-h-0 flex-1 flex-col">
+        <div class="flex justify-end">
+          <button type="button" onclick="signOutAdmin()" class="min-h-[44px] px-2 text-[11px] text-gray-400 hover:text-white">Sign out</button>
+        </div>
+        <!-- Cloud Database Status -->
+        <div class="flex items-center justify-between gap-2 px-3 py-2 bg-[#080e1b] border border-gray-800 rounded-xl shrink-0">
+          <span class="text-[11px] text-gray-400 font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-database text-cyan-400"></i> Database Sync
+          </span>
+          <span id="dbStatusBadge" class="text-[10px] px-2 py-0.5 rounded border border-amber-500/30 bg-amber-950/40 text-amber-400 font-bold">
+            Local Mode (Firebase Config দিন)
+          </span>
+        </div>
+
+        <!-- Timer Settings -->
+        <div class="p-3 bg-[#080e1b] border border-gray-800 rounded-xl space-y-2 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-clock"></i> Registration Close Timer
+            </span>
+            <span id="deadlineSaveMsg" class="text-[10px] text-emerald-400 font-bold hidden">Saved!</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="datetime-local" id="adminDeadlineInput" class="flex-1 bg-[#111827] border border-gray-800 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-base sm:text-xs text-white outline-none [color-scheme:dark]">
+            <button type="button" onclick="saveAdminDeadline()" class="px-3.5 py-2 min-h-[44px] bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold rounded-lg transition shrink-0">
+              Set Time
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 bg-[#080e1b] border border-gray-800 rounded-xl space-y-2 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <label for="adminTreasuryNumber" class="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-mobile-screen-button"></i> Payment Number
+            </label>
+            <span id="treasurySaveMsg" class="hidden text-[10px] font-bold" role="status"></span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="tel" inputmode="numeric" id="adminTreasuryNumber" maxlength="11" pattern="01[3-9][0-9]{8}" placeholder="01XXXXXXXXX" class="flex-1 bg-[#111827] border border-gray-700 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-base sm:text-xs text-white outline-none">
+            <button type="button" onclick="saveAdminTreasuryNumber()" class="px-3.5 py-2 min-h-[44px] bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold rounded-lg transition shrink-0">
+              Save Number
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 bg-[#080e1b] border border-gray-800 rounded-xl space-y-2 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <label for="adminSupportWhatsApp" class="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp Support Number
+            </label>
+            <span id="whatsappSaveMsg" class="hidden text-[10px] font-bold" role="status"></span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="tel" inputmode="numeric" id="adminSupportWhatsApp" maxlength="14" placeholder="01XXXXXXXXX or 8801XXXXXXXXX" class="flex-1 bg-[#111827] border border-gray-700 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-base sm:text-xs text-white outline-none">
+            <button type="button" onclick="saveAdminSupportWhatsApp()" class="px-3.5 py-2 min-h-[44px] bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold rounded-lg transition shrink-0">
+              Save WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 bg-[#080e1b] border border-gray-800 rounded-xl space-y-2 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <label for="adminTournamentRules" class="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-list-check"></i> Tournament Rules
+            </label>
+            <span id="rulesSaveMsg" class="hidden text-[10px] font-bold" role="status"></span>
+          </div>
+          <textarea id="adminTournamentRules" rows="6" placeholder="## Tournament Rules&#10;1. প্রতি লাইনে একটি করে নিয়ম লিখুন" class="w-full resize-y bg-[#111827] border border-gray-700 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-sm sm:text-xs text-white outline-none"></textarea>
+          <button type="button" onclick="saveAdminTournamentRules()" class="w-full px-3.5 py-2 min-h-[44px] bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold rounded-lg transition">
+            Save Rules
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="grid grid-cols-4 gap-1.5 shrink-0">
+          <button type="button" onclick="setAdminTab('pending')" id="tabPending" class="min-h-[44px] py-2 px-2 rounded-lg border border-amber-500/40 bg-amber-950/30 text-amber-400 text-[11px] font-bold text-center transition">
+            Pending (<span id="countPending">0</span>)
+          </button>
+          <button type="button" onclick="setAdminTab('approved')" id="tabApproved" class="min-h-[44px] py-2 px-2 rounded-lg border border-gray-800 bg-[#080e1b] text-gray-400 text-[11px] font-bold text-center transition">
+            Approved (<span id="countApproved">0</span>)
+          </button>
+          <button type="button" onclick="setAdminTab('rejected')" id="tabRejected" class="min-h-[44px] py-2 px-2 rounded-lg border border-gray-800 bg-[#080e1b] text-gray-400 text-[11px] font-bold text-center transition">
+            Rejected (<span id="countRejected">0</span>)
+          </button>
+          <button type="button" onclick="setAdminTab('eliminated')" id="tabEliminated" class="min-h-[44px] py-2 px-1 rounded-lg border border-gray-800 bg-[#080e1b] text-gray-400 text-[10px] font-bold text-center transition">
+            Eliminated (<span id="countEliminated">0</span>)
+          </button>
+        </div>
+
+        <!-- Team List Container -->
+        <div id="adminQueueList" class="flex-1 min-h-0 space-y-2.5 text-xs pr-0.5">
+          <!-- Teams dynamically injected here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // FIREBASE FIRESTORE CONFIGURATION
+    // Firebase Console -> Project Settings -> Your apps -> Web app.
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBP602USXHwGJDb6okgatEXXuPzA2hxmqQ",
+      authDomain: "cstian-society.firebaseapp.com",
+      projectId: "cstian-society",
+      storageBucket: "cstian-society.firebasestorage.app",
+      messagingSenderId: "1030961457220",
+      appId: "1:1030961457220:web:1ad3136d7f7b9b888fb411"
+    };
+    const ADMIN_EMAIL = "monirking016000@gmail.com";
+
+    const STORAGE_KEYS = {
+      deadline: 'cst_society_deadline_v1'
+    };
+
+    const ROUND_OPTIONS = [
+      'Approved',
+      'ROUND 1 QUALIFIED',
+      'ROUND 2 QUALIFIED',
+      'QUARTER FINAL',
+      'SEMI FINAL',
+      'FINALIST',
+      'CHAMPION',
+      'Selected'
+    ];
+
+    const DEFAULT_DEADLINE = '2026-12-02T23:59';
+    const DEFAULT_TREASURY_NUMBER = '01964830107';
+    const DEFAULT_SUPPORT_WHATSAPP = '';
+    const DEFAULT_TOURNAMENT_RULES = [
+      '## Tournament Rules',
+      '1. প্রত্যেক প্লেয়ারকে ম্যাচ শুরুর আগে Room-এ Join করতে হবে।',
+      '2. Room ID ও Password শুধুমাত্র নির্ধারিত প্লেয়ারদের দেওয়া হবে।',
+      '3. ম্যাচ শুরু হওয়ার পর নতুন করে কোনো প্লেয়ার Join করতে পারবে না।',
+      '4. ম্যাচ চলাকালীন কোনো ধরনের Toxic Behaviour গ্রহণযোগ্য নয়।',
+      '5. কোনো ধরনের Hack, Script, Config বা Third-party Tool ব্যবহার করা যাবে না।',
+      '6. Teaming বা Opponent-এর সঙ্গে ইচ্ছাকৃতভাবে সহযোগিতা করা যাবে না।',
+      '7. Grenade, Gloo Wall ও Flash Freeze ব্যবহারের নিয়ম আয়োজক নির্ধারণ করবে।',
+      '8. Character Skill ও Pet Skill ব্যবহারের অনুমতি আয়োজকের সিদ্ধান্ত অনুযায়ী হবে।',
+      '9. নিষিদ্ধ Weapon বা Skill ব্যবহার করলে Penalty দেওয়া হবে।',
+      '10. প্রত্যেক Team-এ নির্ধারিত সংখ্যক প্লেয়ার থাকতে হবে।',
+      '11. Team Leader-কে আয়োজকদের সঙ্গে যোগাযোগ রাখতে হবে।',
+      '',
+      '## Penalty Rules',
+      '1. প্রথমবার নিয়ম ভাঙলে Warning দেওয়া হবে।',
+      '2. গুরুতর নিয়ম ভাঙলে সরাসরি Disqualification দেওয়া হতে পারে।',
+      '3. Hack বা Cheat প্রমাণিত হলে স্থায়ীভাবে Ban করা হবে।',
+      '4. Admin-এর সঙ্গে অসদাচরণ করলে Match থেকে Remove করা হতে পারে।',
+      '',
+      '## Final Decision',
+      '1. Admin ও Host-এর সিদ্ধান্ত চূড়ান্ত বলে গণ্য হবে।'
+    ].join('\n');
+
+    let currentPaymentMethod = 'bKash';
+    let currentAdminTab = 'pending';
+    let teams = [];
+    let publicTeams = [];
+    let registrationDeadline = loadDeadline();
+    let treasuryNumber = DEFAULT_TREASURY_NUMBER;
+    let supportWhatsApp = DEFAULT_SUPPORT_WHATSAPP;
+    let whatsappNoticeTimer = null;
+    let tournamentRules = DEFAULT_TOURNAMENT_RULES;
+    let db = null;
+    let auth = null;
+    let registrationUnsubscribe = null;
+
+    function isFirebaseConfigured() {
+      return Boolean(
+        FIREBASE_CONFIG &&
+        FIREBASE_CONFIG.apiKey &&
+        !FIREBASE_CONFIG.apiKey.startsWith('YOUR_') &&
+        FIREBASE_CONFIG.projectId &&
+        !FIREBASE_CONFIG.projectId.startsWith('YOUR_')
+      );
+    }
+
+    function setDbStatusBadge(text, type) {
+      const badge = document.getElementById('dbStatusBadge');
+      if (!badge) return;
+      const styles = {
+        connected: 'text-[10px] px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-950/50 text-emerald-400 font-bold',
+        local: 'text-[10px] px-2 py-0.5 rounded border border-amber-500/30 bg-amber-950/40 text-amber-400 font-bold',
+        error: 'text-[10px] px-2 py-0.5 rounded border border-red-500/40 bg-red-950/40 text-red-400 font-bold'
+      };
+      badge.className = styles[type] || styles.local;
+      badge.innerText = text;
+    }
+
+    async function seedInitialCloudData() {
+      if (!db) return;
+      const settingsRef = db.collection('settings').doc('tournament');
+      const settingsSnap = await settingsRef.get();
+      const currentSettings = settingsSnap.exists ? settingsSnap.data() : {};
+      const initialSettings = {};
+      if (!settingsSnap.exists) {
+        Object.assign(initialSettings, {
+          registrationDeadline: registrationDeadline || DEFAULT_DEADLINE,
+          treasuryNumber: DEFAULT_TREASURY_NUMBER,
+          seeded: true,
+          updatedAt: Date.now()
+        });
+      }
+
+      if (typeof currentSettings.treasuryNumber !== 'string') {
+        initialSettings.treasuryNumber = DEFAULT_TREASURY_NUMBER;
+      }
+      if (typeof currentSettings.supportWhatsApp !== 'string') {
+        initialSettings.supportWhatsApp = DEFAULT_SUPPORT_WHATSAPP;
+      }
+      if (typeof currentSettings.tournamentRules !== 'string') {
+        initialSettings.tournamentRules = DEFAULT_TOURNAMENT_RULES;
+      }
+      if (Object.keys(initialSettings).length > 0) {
+        initialSettings.updatedAt = Date.now();
+        await settingsRef.set(initialSettings, { merge: true });
+      }
+    }
+
+    function startAdminRegistrationsListener() {
+      if (registrationUnsubscribe) registrationUnsubscribe();
+      registrationUnsubscribe = db.collection('registrations')
+        .orderBy('createdAt', 'asc')
+        .onSnapshot(snapshot => {
+          teams = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          renderAdminQueue();
+        }, err => {
+          console.error('Registration sync error:', err);
+          setDbStatusBadge('Registration Sync Error (Rules Check)', 'error');
+        });
+    }
+
+    function initDatabase() {
+      if (!isFirebaseConfigured() || typeof firebase === 'undefined') {
+        setDbStatusBadge('Local Mode (Firebase Config দিন)', 'local');
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        db = firebase.firestore();
+        auth = firebase.auth();
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err => {
+          console.error('Admin auth persistence setup failed:', err);
+          setDbStatusBadge('Auth Persistence Failed', 'error');
+        });
+        setDbStatusBadge('Connecting...', 'local');
+
+        db.collection('settings').doc('tournament').onSnapshot(doc => {
+          setDbStatusBadge('Cloud DB: Connected', 'connected');
+          const settings = doc.exists ? doc.data() : {};
+          if (settings.registrationDeadline) {
+            registrationDeadline = settings.registrationDeadline;
+            saveDeadline(registrationDeadline);
+            updateCountdown();
+            const deadlineInput = document.getElementById('adminDeadlineInput');
+            if (deadlineInput && document.activeElement !== deadlineInput) {
+              deadlineInput.value = registrationDeadline;
+            }
+          }
+          if (typeof settings.treasuryNumber === 'string') {
+            treasuryNumber = settings.treasuryNumber;
+            document.getElementById('treasuryNumber').innerText = treasuryNumber;
+            const treasuryInput = document.getElementById('adminTreasuryNumber');
+            if (treasuryInput && document.activeElement !== treasuryInput) {
+              treasuryInput.value = treasuryNumber;
+            }
+          }
+          if (typeof settings.supportWhatsApp === 'string') {
+            supportWhatsApp = settings.supportWhatsApp;
+            updateWhatsAppSupportLink();
+            const supportInput = document.getElementById('adminSupportWhatsApp');
+            if (supportInput && document.activeElement !== supportInput) {
+              supportInput.value = supportWhatsApp;
+            }
+          }
+          if (typeof settings.tournamentRules === 'string') {
+            tournamentRules = settings.tournamentRules;
+            renderTournamentRules();
+            const rulesInput = document.getElementById('adminTournamentRules');
+            if (rulesInput && document.activeElement !== rulesInput) {
+              rulesInput.value = tournamentRules;
+            }
+          }
+        }, err => {
+          console.error('Settings sync error:', err);
+          setDbStatusBadge('Cloud DB Error (Rules Check)', 'error');
+        });
+
+        db.collection('publicTeams').orderBy('createdAt', 'asc').onSnapshot(snapshot => {
+          setDbStatusBadge('Cloud DB: Connected', 'connected');
+          publicTeams = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          renderPublicRoster();
+        }, err => {
+          console.error('Public roster sync error:', err);
+          setDbStatusBadge('Cloud DB Error (Rules Check)', 'error');
+        });
+
+        auth.onAuthStateChanged(async user => {
+          if (user && user.email === ADMIN_EMAIL) {
+            document.getElementById('adminAuthSection').classList.add('hidden');
+            const dashboard = document.getElementById('adminDashboard');
+            dashboard.classList.remove('hidden');
+            dashboard.classList.add('flex');
+            try {
+              await seedInitialCloudData();
+              startAdminRegistrationsListener();
+            } catch (err) {
+              console.error('Admin database setup failed:', err);
+              setDbStatusBadge('Admin Sync Error (Rules Check)', 'error');
+            }
+          } else {
+            if (user) await auth.signOut();
+            if (registrationUnsubscribe) registrationUnsubscribe();
+            registrationUnsubscribe = null;
+            teams = [];
+            document.getElementById('adminAuthSection').classList.remove('hidden');
+            const dashboard = document.getElementById('adminDashboard');
+            dashboard.classList.add('hidden');
+            dashboard.classList.remove('flex');
+            renderAdminQueue();
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        db = null;
+        setDbStatusBadge('Firebase Init Failed', 'error');
+      }
+    }
+
+    function loadDeadline() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.deadline);
+        if (saved) return saved;
+      } catch (e) {}
+      return DEFAULT_DEADLINE;
+    }
+
+    function saveDeadline(val) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.deadline, val);
+      } catch (e) {}
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getRoundBadgeClass(round) {
+      switch (round) {
+        case 'ROUND 2 QUALIFIED':
+          return 'bg-blue-950/60 border-blue-500/30 text-blue-400';
+        case 'QUARTER FINAL':
+          return 'bg-cyan-950/60 border-cyan-500/30 text-cyan-400';
+        case 'SEMI FINAL':
+          return 'bg-purple-950/60 border-purple-500/30 text-purple-400';
+        case 'FINALIST':
+          return 'bg-orange-950/60 border-orange-500/30 text-orange-400';
+        case 'CHAMPION':
+          return 'bg-amber-500/20 border-amber-400/60 text-amber-300';
+        case 'Approved':
+        case 'ROUND 1 QUALIFIED':
+        default:
+          return 'bg-emerald-950/60 border-emerald-500/30 text-emerald-400';
+      }
+    }
+
+    function updateCountdown() {
+      const target = new Date(registrationDeadline).getTime();
+      const now = Date.now();
+      const diff = target - now;
+
+      const daysEl = document.getElementById('timerDays');
+      const hoursEl = document.getElementById('timerHours');
+      const minsEl = document.getElementById('timerMins');
+      const secsEl = document.getElementById('timerSecs');
+      const badgeEl = document.getElementById('countdownStatusBadge');
+
+      if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
+      if (isNaN(target) || diff <= 0) {
+        daysEl.innerText = '00';
+        hoursEl.innerText = '00';
+        minsEl.innerText = '00';
+        secsEl.innerText = '00';
+        if (badgeEl) {
+          badgeEl.innerText = 'CLOSED';
+          badgeEl.className = 'text-[10px] sm:text-[11px] font-bold text-red-400';
+        }
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      daysEl.innerText = String(days).padStart(2, '0');
+      hoursEl.innerText = String(hours).padStart(2, '0');
+      minsEl.innerText = String(mins).padStart(2, '0');
+      secsEl.innerText = String(secs).padStart(2, '0');
+
+      if (badgeEl) {
+        badgeEl.innerText = 'LOCKED SLOTS';
+        badgeEl.className = 'text-[10px] sm:text-[11px] font-bold text-amber-400';
+      }
+    }
+
+    async function saveAdminDeadline() {
+      const input = document.getElementById('adminDeadlineInput');
+      if (!input || !input.value) return;
+      if (!db || !auth || !auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+        setDbStatusBadge('Admin Login Required', 'error');
+        return;
+      }
+
+      const newDeadline = input.value;
+      try {
+        await db.collection('settings').doc('tournament').set({
+          registrationDeadline: newDeadline,
+          updatedAt: Date.now()
+        }, { merge: true });
+        registrationDeadline = newDeadline;
+        saveDeadline(registrationDeadline);
+        updateCountdown();
+
+        const msg = document.getElementById('deadlineSaveMsg');
+        if (msg) {
+          msg.classList.remove('hidden');
+          setTimeout(() => msg.classList.add('hidden'), 2000);
+        }
+      } catch (err) {
+        console.error('Deadline save failed:', err);
+        setDbStatusBadge('Deadline Save Failed (Rules Check)', 'error');
+      }
+    }
+
+    async function saveAdminTreasuryNumber() {
+      const input = document.getElementById('adminTreasuryNumber');
+      const message = document.getElementById('treasurySaveMsg');
+      const showMessage = (text, type) => {
+        message.innerText = text;
+        message.className = `text-[10px] font-bold ${type === 'success' ? 'text-emerald-400' : 'text-red-400'}`;
+      };
+
+      if (!db || !auth || !auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+        setDbStatusBadge('Admin Login Required', 'error');
+        showMessage('Admin login required', 'error');
+        return;
+      }
+
+      const newNumber = input.value.trim();
+      if (!/^01[3-9][0-9]{8}$/.test(newNumber)) {
+        showMessage('১১ অঙ্কের বাংলাদেশি নম্বর দিন', 'error');
+        return;
+      }
+
+      try {
+        await db.collection('settings').doc('tournament').set({
+          treasuryNumber: newNumber,
+          updatedAt: Date.now()
+        }, { merge: true });
+        treasuryNumber = newNumber;
+        document.getElementById('treasuryNumber').innerText = treasuryNumber;
+        showMessage('Saved!', 'success');
+      } catch (err) {
+        console.error('Payment number save failed:', err);
+        setDbStatusBadge('Payment Number Save Failed (Rules Check)', 'error');
+        showMessage('Save failed', 'error');
+      }
+    }
+
+    function normalizeWhatsAppNumber(value) {
+      const digits = String(value || '').replace(/\D/g, '');
+      if (/^01[3-9][0-9]{8}$/.test(digits)) return `880${digits.slice(1)}`;
+      if (/^8801[3-9][0-9]{8}$/.test(digits)) return digits;
+      return '';
+    }
+
+    function updateWhatsAppSupportLink() {
+      const link = document.getElementById('whatsappSupportLink');
+      const number = normalizeWhatsAppNumber(supportWhatsApp);
+      if (!number) {
+        link.dataset.supportConfigured = 'false';
+        link.href = '#';
+        link.title = 'WhatsApp support number এখনো সেট করা হয়নি';
+        link.setAttribute('aria-label', 'WhatsApp support number not configured');
+        link.classList.remove('hidden');
+        return;
+      }
+
+      link.dataset.supportConfigured = 'true';
+      link.href = `https://wa.me/${number}`;
+      link.title = 'সমস্যা হলে WhatsApp-এ নক করুন';
+      link.setAttribute('aria-label', 'WhatsApp support');
+      link.classList.remove('hidden');
+    }
+
+    function handleWhatsAppSupportClick(event) {
+      const link = document.getElementById('whatsappSupportLink');
+      if (link.dataset.supportConfigured === 'true') return true;
+
+      event.preventDefault();
+      const notice = document.getElementById('whatsappSupportNotice');
+      notice.classList.remove('hidden');
+      window.clearTimeout(whatsappNoticeTimer);
+      whatsappNoticeTimer = window.setTimeout(() => notice.classList.add('hidden'), 3500);
+      return false;
+    }
+
+    function renderTournamentRules() {
+      const list = document.getElementById('tournamentRulesList');
+      if (!list) return;
+
+      const sections = [];
+      let currentSection = null;
+      tournamentRules.split(/\r?\n/).forEach(line => {
+        const text = line.trim();
+        if (!text) return;
+
+        const heading = text.match(/^##\s+(.+)$/);
+        if (heading) {
+          currentSection = { title: heading[1], rules: [] };
+          sections.push(currentSection);
+          return;
+        }
+
+        if (!currentSection) {
+          currentSection = { title: 'Tournament Rules', rules: [] };
+          sections.push(currentSection);
+        }
+        currentSection.rules.push(text.replace(/^\d+[.)]\s*/, ''));
+      });
+
+      if (sections.length === 0) {
+        list.innerHTML = '<p class="text-gray-500">টুর্নামেন্টের নিয়ম শিগগির প্রকাশ করা হবে।</p>';
+        return;
+      }
+
+      list.innerHTML = sections.map(section => `
+        <section>
+          <h4 class="text-xs font-bold text-amber-400 mb-1">${escapeHtml(section.title)}</h4>
+          <ol class="list-decimal list-inside space-y-1">
+            ${section.rules.map(rule => `<li>${escapeHtml(rule)}</li>`).join('')}
+          </ol>
+        </section>
+      `).join('');
+    }
+
+    async function saveAdminSupportWhatsApp() {
+      const input = document.getElementById('adminSupportWhatsApp');
+      const message = document.getElementById('whatsappSaveMsg');
+      const showMessage = (text, type) => {
+        message.innerText = text;
+        message.className = `text-[10px] font-bold ${type === 'success' ? 'text-emerald-400' : 'text-red-400'}`;
+      };
+
+      if (!db || !auth || !auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+        setDbStatusBadge('Admin Login Required', 'error');
+        showMessage('Admin login required', 'error');
+        return;
+      }
+
+      const enteredNumber = input.value.trim();
+      const newNumber = enteredNumber ? normalizeWhatsAppNumber(enteredNumber) : '';
+      if (enteredNumber && !newNumber) {
+        showMessage('সঠিক বাংলাদেশি WhatsApp নম্বর দিন', 'error');
+        return;
+      }
+
+      try {
+        await db.collection('settings').doc('tournament').set({
+          supportWhatsApp: newNumber,
+          updatedAt: Date.now()
+        }, { merge: true });
+        supportWhatsApp = newNumber;
+        input.value = newNumber;
+        updateWhatsAppSupportLink();
+        showMessage(newNumber ? 'Saved!' : 'WhatsApp link disabled', 'success');
+      } catch (err) {
+        console.error('WhatsApp number save failed:', err);
+        setDbStatusBadge('WhatsApp Save Failed (Rules Check)', 'error');
+        showMessage('Save failed', 'error');
+      }
+    }
+
+    async function saveAdminTournamentRules() {
+      const input = document.getElementById('adminTournamentRules');
+      const message = document.getElementById('rulesSaveMsg');
+      const showMessage = (text, type) => {
+        message.innerText = text;
+        message.className = `text-[10px] font-bold ${type === 'success' ? 'text-emerald-400' : 'text-red-400'}`;
+      };
+
+      if (!db || !auth || !auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+        setDbStatusBadge('Admin Login Required', 'error');
+        showMessage('Admin login required', 'error');
+        return;
+      }
+
+      try {
+        const newRules = input.value.trim();
+        await db.collection('settings').doc('tournament').set({
+          tournamentRules: newRules,
+          updatedAt: Date.now()
+        }, { merge: true });
+        tournamentRules = newRules;
+        renderTournamentRules();
+        showMessage('Saved!', 'success');
+      } catch (err) {
+        console.error('Tournament rules save failed:', err);
+        setDbStatusBadge('Rules Save Failed (Rules Check)', 'error');
+        showMessage('Save failed', 'error');
+      }
+    }
+
+    function renderPublicRoster() {
+      const rosterList = document.getElementById('rosterList');
+      const slotsEl = document.getElementById('slotsFilledCount');
+      if (!rosterList) return;
+
+      const approved = publicTeams.filter(t => t.status === 'approved');
+      const visibleTeams = publicTeams.filter(t => t.status === 'approved' || t.status === 'eliminated');
+      if (slotsEl) slotsEl.innerText = approved.length;
+
+      if (visibleTeams.length === 0) {
+        rosterList.innerHTML = '<p class="text-xs text-gray-500 text-center py-3">এখনো কোনো ভেরিফাইড টিম যুক্ত হয়নি।</p>';
+        return;
+      }
+
+      rosterList.innerHTML = visibleTeams.map(team => {
+        const isEliminated = team.status === 'eliminated';
+        const round = isEliminated ? 'ELIMINATED' : (team.round || 'Approved');
+        const cardBorder = isEliminated ? 'border-red-500/30' : 'border-gray-800';
+        const teamIcon = isEliminated
+          ? 'fa-circle-xmark text-red-400'
+          : 'fa-circle-check text-cyan-400';
+        return `
+          <div class="p-3 bg-[#080e1b] border ${cardBorder} rounded-xl flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex min-w-0 flex-nowrap items-center gap-1.5">
+                <span class="min-w-0 flex-1 font-bold text-sm text-white truncate">${escapeHtml(team.squad)}</span>
+                <i class="fa-solid ${teamIcon} text-xs shrink-0"></i>
+                ${isEliminated ? '' : `<span class="shrink-0 whitespace-nowrap text-[10px] sm:text-xs font-bold text-emerald-400">${escapeHtml(round)}</span>`}
+              </div>
+              <p class="text-[11px] text-gray-400 mt-0.5 break-words">${escapeHtml(team.p1)} & ${escapeHtml(team.p2)}</p>
+            </div>
+            ${isEliminated ? '<span class="shrink-0 whitespace-nowrap text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded border bg-red-950/60 border-red-500/30 text-red-400">ELIMINATED</span>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Smooth scroll to registration
+    function scrollToRegistration() {
+      document.getElementById('registrationSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Set Payment Method
+    function setPaymentMethod(method) {
+      currentPaymentMethod = method;
+      const bkashBtn = document.getElementById('btnBkash');
+      const nagadBtn = document.getElementById('btnNagad');
+      if (method === 'bKash') {
+        bkashBtn.className = "py-2.5 px-3 min-h-[42px] rounded-lg border border-cyan-400 bg-cyan-950/30 text-cyan-400 text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap";
+        bkashBtn.innerHTML = '<i class="fa-solid fa-check-circle text-xs"></i> bKash Send Money';
+        nagadBtn.className = "py-2.5 px-3 min-h-[42px] rounded-lg border border-gray-800 bg-[#111827] text-gray-400 text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap";
+        nagadBtn.innerHTML = 'Nagad Send Money';
+      } else {
+        nagadBtn.className = "py-2.5 px-3 min-h-[42px] rounded-lg border border-cyan-400 bg-cyan-950/30 text-cyan-400 text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap";
+        nagadBtn.innerHTML = '<i class="fa-solid fa-check-circle text-xs"></i> Nagad Send Money';
+        bkashBtn.className = "py-2.5 px-3 min-h-[42px] rounded-lg border border-gray-800 bg-[#111827] text-gray-400 text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap";
+        bkashBtn.innerHTML = 'bKash Send Money';
+      }
+    }
+
+    // Interactive Copy Treasury Number
+    function copyTreasuryNumber() {
+      const number = document.getElementById('treasuryNumber').innerText.trim();
+      navigator.clipboard.writeText(number).then(() => {
+        const copyBtn = document.getElementById('copyBtn');
+        const copyText = document.getElementById('copyText');
+        const copyIcon = document.getElementById('copyIcon');
+
+        copyBtn.className = "shrink-0 px-3 py-2 rounded-lg border border-emerald-500 bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 transition-all duration-200";
+        copyText.innerText = "COPIED";
+        copyIcon.className = "fa-solid fa-check";
+
+        setTimeout(() => {
+          copyBtn.className = "shrink-0 px-3 py-2 rounded-lg border border-cyan-500/30 bg-cyan-950/60 text-cyan-400 hover:bg-cyan-500/20 text-xs font-bold flex items-center gap-1.5 transition-all duration-200";
+          copyText.innerText = "COPY";
+          copyIcon.className = "fa-regular fa-copy";
+        }, 2500);
+      }).catch(err => {
+        alert("কপিতে সমস্যা হয়েছে: " + number);
+      });
+    }
+
+    // Handle Form Submit
+    async function handleRegistrationSubmit(event) {
+      event.preventDefault();
+      const submitButton = document.getElementById('registrationSubmitButton');
+      const errorMessage = document.getElementById('registrationError');
+      errorMessage.classList.add('hidden');
+      if (!db || !isFirebaseConfigured()) {
+        errorMessage.textContent = 'রেজিস্ট্রেশন জমা দেওয়ার আগে Firebase config সেটআপ প্রয়োজন।';
+        errorMessage.classList.remove('hidden');
+        setDbStatusBadge('Firebase Config Required', 'error');
+        return;
+      }
+
+      const newRegistration = {
+        squad: document.getElementById('squadName').value.trim(),
+        p1: document.getElementById('p1Name').value.trim(),
+        p1Uid: document.getElementById('p1Uid').value.trim(),
+        p1Department: document.getElementById('p1Department').value.trim(),
+        p1Roll: document.getElementById('p1Roll').value.trim(),
+        p1Session: document.getElementById('p1Session').value.trim(),
+        p1Phone: document.getElementById('p1Whatsapp').value.trim(),
+        p2: document.getElementById('p2Name').value.trim(),
+        p2Uid: document.getElementById('p2Uid').value.trim(),
+        p2Department: document.getElementById('p2Department').value.trim(),
+        p2Roll: document.getElementById('p2Roll').value.trim(),
+        p2Session: document.getElementById('p2Session').value.trim(),
+        method: currentPaymentMethod,
+        sender4: document.getElementById('senderLast4').value.trim(),
+        trx: document.getElementById('trxId').value.trim().toUpperCase(),
+        status: 'pending',
+        round: 'ROUND 1 QUALIFIED',
+        createdAt: Date.now()
+      };
+
+      submitButton.disabled = true;
+      submitButton.classList.add('opacity-60', 'cursor-not-allowed');
+      try {
+        await db.collection('registrations').add(newRegistration);
+        document.getElementById('pendingStatusBanner').classList.remove('hidden');
+
+        const modal = document.getElementById('successModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.getElementById('duoForm').reset();
+        setPaymentMethod('bKash');
+      } catch (err) {
+        console.error('Registration save failed:', err);
+        errorMessage.textContent = 'রেজিস্ট্রেশন সংরক্ষণ করা যায়নি। Firebase config ও Firestore Rules যাচাই করে আবার চেষ্টা করুন।';
+        errorMessage.classList.remove('hidden');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    }
+
+    function initializeAdminPage() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('page') !== 'admin') return;
+
+      document.body.classList.add('admin-page');
+      document.title = 'Admin Panel | CSTian Society';
+      const modal = document.getElementById('adminModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('adminDeadlineInput').value = registrationDeadline;
+      document.getElementById('adminTreasuryNumber').value = treasuryNumber;
+      document.getElementById('adminSupportWhatsApp').value = supportWhatsApp;
+      document.getElementById('adminTournamentRules').value = tournamentRules;
+      renderAdminQueue();
+    }
+
+    async function verifyAdminPassword() {
+      const errorMsg = document.getElementById('adminAuthError');
+      if (!auth || !isFirebaseConfigured()) {
+        errorMsg.textContent = 'Firebase config সম্পূর্ণ করে আবার চেষ্টা করুন।';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+      if (!ADMIN_EMAIL || ADMIN_EMAIL === 'YOUR_ADMIN_EMAIL') {
+        errorMsg.textContent = 'কোডে Firebase admin email সেট করুন।';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      const email = document.getElementById('adminEmailInput').value.trim();
+      const password = document.getElementById('adminPasswordInput').value;
+      if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+        errorMsg.textContent = 'এই প্যানেলের জন্য অনুমোদিত admin email ব্যবহার করুন।';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        await auth.signInWithEmailAndPassword(email, password);
+        errorMsg.classList.add('hidden');
+        document.getElementById('adminPasswordInput').value = '';
+        const deadlineInput = document.getElementById('adminDeadlineInput');
+        if (deadlineInput) deadlineInput.value = registrationDeadline;
+        const treasuryInput = document.getElementById('adminTreasuryNumber');
+        if (treasuryInput) treasuryInput.value = treasuryNumber;
+        const supportInput = document.getElementById('adminSupportWhatsApp');
+        if (supportInput) supportInput.value = supportWhatsApp;
+        const rulesInput = document.getElementById('adminTournamentRules');
+        if (rulesInput) rulesInput.value = tournamentRules;
+      } catch (err) {
+        console.error('Admin sign-in or persistence setup failed:', err);
+        errorMsg.textContent = 'Login হয়নি বা এই browser-এ সেশন সংরক্ষণ করা যায়নি। Firebase account ও browser storage যাচাই করুন।';
+        errorMsg.classList.remove('hidden');
+      }
+    }
+
+    async function signOutAdmin() {
+      if (!auth) return;
+      try {
+        await auth.signOut();
+      } catch (err) {
+        console.error('Admin sign-out failed:', err);
+        setDbStatusBadge('Sign Out Failed', 'error');
+      }
+    }
+
+    function setAdminTab(tab) {
+      currentAdminTab = tab;
+      const tabStyles = {
+        pending: {
+          active: 'py-2 px-2 rounded-lg border border-amber-500/40 bg-amber-950/30 text-amber-400 text-[11px] font-bold text-center transition',
+          inactive: 'py-2 px-2 rounded-lg border border-gray-800 bg-[#080e1b] text-gray-400 text-[11px] font-bold text-center transition'
+        },
+        approved: {
+          active: 'py-2 px-2 rounded-lg border border-emerald-500/40 bg-emerald-950/30 text-emerald-400 text-[11px] font-bold text-center transition',
+          inactive: 'py-2 px-2 rounded-lg border border-gray-800 bg-[#080e1b] text-gray-400 text-[11px] font-bold text-center transition'
+        },
+        rejected: {
+          active: 'py-2 px-2 rounded-lg border border-red-500/40 bg-red-950/30 text-red-400 text-[11px] font-bold text-center transition',
+          inactive: 'py-2 px-2 rounded-lg border border-gray-800 bg-[#080e1b] text-gray-400 text-[11px] font-bold text-center transition'
+        },
+        eliminated: {
+          active: 'py-2 px-1 rounded-lg border border-red-500/40 bg-red-950/30 text-red-400 text-[10px] font-bold text-center transition',
+          inactive: 'py-2 px-1 rounded-lg border border-gray-800 bg-[#080e1b] text-gray-400 text-[10px] font-bold text-center transition'
+        }
+      };
+
+      document.getElementById('tabPending').className = tab === 'pending' ? tabStyles.pending.active : tabStyles.pending.inactive;
+      document.getElementById('tabApproved').className = tab === 'approved' ? tabStyles.approved.active : tabStyles.approved.inactive;
+      document.getElementById('tabRejected').className = tab === 'rejected' ? tabStyles.rejected.active : tabStyles.rejected.inactive;
+      document.getElementById('tabEliminated').className = tab === 'eliminated' ? tabStyles.eliminated.active : tabStyles.eliminated.inactive;
+      renderAdminQueue();
+    }
+
+    function renderRoundOptions(selectedRound) {
+      return ROUND_OPTIONS.map(r =>
+        `<option value="${r}" ${r === selectedRound ? 'selected' : ''}>${r}</option>`
+      ).join('');
+    }
+
+    function renderTeamDetailsHtml(team) {
+      return `
+        <div class="space-y-1.5 text-[11px] text-gray-300 bg-[#111827] border border-gray-800/80 rounded-lg p-2">
+          <div>
+            <span class="text-amber-400 font-bold">Player 1 (Captain):</span>
+            <span class="text-white font-semibold">${escapeHtml(team.p1)}</span>
+            <div class="text-gray-400 break-words">UID: ${escapeHtml(team.p1Uid)} | Dept: ${escapeHtml(team.p1Department)} | Roll: ${escapeHtml(team.p1Roll)} | Session: ${escapeHtml(team.p1Session)}</div>
+            <div class="text-cyan-400 break-words">WhatsApp: ${escapeHtml(team.p1Phone)}</div>
+          </div>
+          <div class="pt-1 border-t border-gray-800/80">
+            <span class="text-cyan-400 font-bold">Player 2 (Wingman):</span>
+            <span class="text-white font-semibold">${escapeHtml(team.p2)}</span>
+            <div class="text-gray-400 break-words">UID: ${escapeHtml(team.p2Uid)} | Dept: ${escapeHtml(team.p2Department)} | Roll: ${escapeHtml(team.p2Roll)} | Session: ${escapeHtml(team.p2Session)}</div>
+          </div>
+          <div class="pt-1 border-t border-gray-800/80 flex flex-wrap items-center justify-between gap-1 text-[10px]">
+            <span class="text-gray-400">Payment: <strong class="text-white">${escapeHtml(team.method)}</strong> (Last 4: <strong class="text-white">${escapeHtml(team.sender4)}</strong>)</span>
+            <span class="text-cyan-400 font-mono break-all">TrxID: ${escapeHtml(team.trx)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminQueue() {
+      const queueList = document.getElementById('adminQueueList');
+      if (!queueList) return;
+
+      const pending = teams.filter(t => t.status === 'pending');
+      const approved = teams.filter(t => t.status === 'approved');
+      const rejected = teams.filter(t => t.status === 'rejected');
+      const eliminated = teams.filter(t => t.status === 'eliminated');
+
+      const cp = document.getElementById('countPending');
+      const ca = document.getElementById('countApproved');
+      const cr = document.getElementById('countRejected');
+      const ce = document.getElementById('countEliminated');
+      if (cp) cp.innerText = pending.length;
+      if (ca) ca.innerText = approved.length;
+      if (cr) cr.innerText = rejected.length;
+      if (ce) ce.innerText = eliminated.length;
+
+      const list = currentAdminTab === 'pending'
+        ? pending
+        : currentAdminTab === 'approved'
+          ? approved
+          : currentAdminTab === 'rejected'
+            ? rejected
+            : eliminated;
+
+      if (list.length === 0) {
+        const emptyMsg = currentAdminTab === 'pending'
+          ? 'কোনো পেন্ডিং রেজিস্ট্রেশন নেই।'
+          : currentAdminTab === 'approved'
+            ? 'কোনো অনুমোদিত টিম নেই।'
+            : currentAdminTab === 'rejected'
+              ? 'কোনো বাতিলকৃত টিম নেই।'
+              : 'কোনো eliminated টিম নেই।';
+        queueList.innerHTML = `<p class="text-gray-500 text-center py-6">${emptyMsg}</p>`;
+        return;
+      }
+
+      queueList.innerHTML = list.map(team => {
+        const round = team.round || 'Approved';
+
+        if (currentAdminTab === 'pending') {
+          return `
+            <div class="p-3 bg-[#080e1b] border border-gray-800 rounded-xl space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="font-bold text-sm text-white break-words">${escapeHtml(team.squad)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-950/60 border border-amber-500/30 text-amber-400 font-bold">PENDING PAYMENT</span>
+              </div>
+              ${renderTeamDetailsHtml(team)}
+              <div class="flex gap-2 pt-0.5">
+                <button onclick="approveTeam('${escapeHtml(team.id)}')" class="flex-1 min-h-[44px] py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold text-[11px]">Approve Payment</button>
+                <button onclick="rejectTeam('${escapeHtml(team.id)}')" class="flex-1 min-h-[44px] py-2 bg-red-600/30 hover:bg-red-600/50 text-red-300 rounded-lg font-bold text-[11px]">Reject Payment</button>
+              </div>
+            </div>
+          `;
+        }
+
+        if (currentAdminTab === 'approved') {
+          return `
+            <div class="p-3 bg-[#080e1b] border border-cyan-500/30 rounded-xl space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="font-bold text-sm text-white break-words">${escapeHtml(team.squad)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded border font-bold ${getRoundBadgeClass(round)}">${escapeHtml(round)}</span>
+              </div>
+              ${renderTeamDetailsHtml(team)}
+              <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                <div class="flex min-w-0 flex-1 gap-2">
+                  <select class="min-w-0 flex-1 min-h-[44px] bg-[#111827] border border-gray-700 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-xs text-white outline-none">
+                    ${renderRoundOptions(round)}
+                  </select>
+                  <button type="button" onclick="updateTeamRound('${escapeHtml(team.id)}', this.parentElement.querySelector('select').value)" class="px-3 min-h-[44px] py-2 bg-cyan-400 hover:bg-cyan-300 text-black rounded-lg font-bold text-[11px] shrink-0">Save</button>
+                </div>
+                <button onclick="eliminateTeam('${escapeHtml(team.id)}')" class="w-full sm:w-auto px-3 min-h-[44px] py-2 bg-red-600/20 hover:bg-red-600/40 text-red-300 rounded-lg font-bold text-[11px] shrink-0">Eliminated</button>
+              </div>
+            </div>
+          `;
+        }
+
+        if (currentAdminTab === 'eliminated') {
+          return `
+            <div class="p-3 bg-[#080e1b] border border-red-500/30 rounded-xl space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="font-bold text-sm text-white break-words">${escapeHtml(team.squad)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-red-950/60 border border-red-500/30 text-red-400 font-bold">ELIMINATED</span>
+              </div>
+              ${renderTeamDetailsHtml(team)}
+              <button onclick="deleteTeam('${escapeHtml(team.id)}')" class="w-full min-h-[44px] py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg font-bold text-[11px]">Delete</button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="p-3 bg-[#080e1b] border border-red-500/20 rounded-xl space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="font-bold text-sm text-white break-words">${escapeHtml(team.squad)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-red-950/60 border border-red-500/30 text-red-400 font-bold">REJECTED</span>
+            </div>
+            ${renderTeamDetailsHtml(team)}
+            <div class="flex gap-2 pt-0.5">
+              <button onclick="approveTeam('${escapeHtml(team.id)}')" class="flex-1 min-h-[44px] py-2 bg-emerald-600/80 hover:bg-emerald-500 text-white rounded-lg font-bold text-[11px]">Approve</button>
+              <button onclick="deleteTeam('${escapeHtml(team.id)}')" class="flex-1 min-h-[44px] py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg font-bold text-[11px]">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getPublicTeamData(team) {
+      return {
+        squad: team.squad,
+        p1: team.p1,
+        p2: team.p2,
+        status: team.status,
+        round: team.round || 'Approved',
+        createdAt: team.createdAt || Date.now()
+      };
+    }
+
+    async function saveTeamStatus(team, status, round) {
+      if (!db || !auth || !auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+        setDbStatusBadge('Admin Login Required', 'error');
+        return;
+      }
+
+      const updatedTeam = { ...team, status, round, updatedAt: Date.now() };
+      const batch = db.batch();
+      const registrationRef = db.collection('registrations').doc(String(team.id));
+      const publicTeamRef = db.collection('publicTeams').doc(String(team.id));
+      batch.update(registrationRef, { status, round, updatedAt: updatedTeam.updatedAt });
+      if (status === 'approved' || status === 'eliminated') {
+        batch.set(publicTeamRef, getPublicTeamData(updatedTeam));
+      } else {
+        batch.delete(publicTeamRef);
+      }
+
+      try {
+        await batch.commit();
+      } catch (err) {
+        console.error('Team status update failed:', err);
+        setDbStatusBadge('Team Update Failed (Rules Check)', 'error');
+      }
+    }
+
+    async function approveTeam(teamId) {
+      const team = teams.find(t => t.id === teamId);
+      if (!team) return;
+
+      await saveTeamStatus(team, 'approved', 'Approved');
+    }
+
+    async function updateTeamRound(teamId, newRound) {
+      const team = teams.find(t => t.id === teamId);
+      if (!team) return;
+      if (!ROUND_OPTIONS.includes(newRound)) {
+        setDbStatusBadge('Invalid Round Option', 'error');
+        return;
+      }
+      await saveTeamStatus(team, 'approved', newRound);
+    }
+
+    async function rejectTeam(teamId) {
+      const team = teams.find(t => t.id === teamId);
+      if (!team) return;
+      await saveTeamStatus(team, 'rejected', team.round || 'Approved');
+    }
+
+    async function eliminateTeam(teamId) {
+      const team = teams.find(t => t.id === teamId);
+      if (!team) return;
+      await saveTeamStatus(team, 'eliminated', team.round || 'Approved');
+    }
+
+    async function deleteTeam(teamId) {
+      if (!db || !auth || !auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+        setDbStatusBadge('Admin Login Required', 'error');
+        return;
+      }
+      const batch = db.batch();
+      batch.delete(db.collection('registrations').doc(String(teamId)));
+      batch.delete(db.collection('publicTeams').doc(String(teamId)));
+      try {
+        await batch.commit();
+      } catch (err) {
+        console.error('Team deletion failed:', err);
+        setDbStatusBadge('Team Delete Failed (Rules Check)', 'error');
+      }
+    }
+
+    // Initialize live countdown & roster on load
+    initializeAdminPage();
+    renderTournamentRules();
+    updateWhatsAppSupportLink();
+    initDatabase();
+    renderPublicRoster();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
